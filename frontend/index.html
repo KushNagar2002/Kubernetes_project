@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head><title>Task Tracker</title></head>
+<body>
+  <h1>Task Tracker</h1>
+  <input id="taskInput" placeholder="New task">
+  <button onclick="addTask()">Add</button>
+  <ul id="taskList"></ul>
+
+  <script>
+    const API = "/api";
+
+    async function loadTasks() {
+      const res = await fetch(`${API}/tasks`);
+      const tasks = await res.json();
+      document.getElementById("taskList").innerHTML =
+        tasks.map(t => `<li>${t.title}</li>`).join("");
+    }
+
+    async function addTask() {
+      const title = document.getElementById("taskInput").value;
+      await fetch(`${API}/tasks`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({title})
+      });
+      document.getElementById("taskInput").value = "";
+      loadTasks();
+    }
+
+    loadTasks();
+  </script>
+</body>
+</html>
